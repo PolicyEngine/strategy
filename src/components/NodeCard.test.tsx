@@ -1,6 +1,5 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import NodeCard from './NodeCard';
 
 describe('NodeCard', () => {
@@ -14,11 +13,11 @@ describe('NodeCard', () => {
     timeline: '2025 Q1',
   };
 
-  const mockOnClose = jest.fn();
+  const mockOnClose = vi.fn();
 
   beforeEach(() => {
     mockOnClose.mockClear();
-    global.open = jest.fn();
+    global.open = vi.fn();
   });
 
   it('renders drawer when node is provided', () => {

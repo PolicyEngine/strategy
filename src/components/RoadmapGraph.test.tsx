@@ -1,11 +1,10 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import RoadmapGraph from './RoadmapGraph';
 
 // Mock ReactFlow
-jest.mock('reactflow', () => ({
-  __esModule: true,
+vi.mock('reactflow', async () => ({
+  ...await vi.importActual<typeof import('reactflow')>('reactflow'),
   default: ({ children, nodes, edges, onNodeClick }: any) => {
     // Simulate rendering nodes
     return (
@@ -29,11 +28,11 @@ jest.mock('reactflow', () => ({
   MiniMap: () => <div data-testid="minimap">MiniMap</div>,
   useNodesState: () => {
     const [nodes, setNodes] = React.useState([]);
-    return [nodes, setNodes, jest.fn()];
+    return [nodes, setNodes, vi.fn()];
   },
   useEdgesState: () => {
     const [edges, setEdges] = React.useState([]);
-    return [edges, setEdges, jest.fn()];
+    return [edges, setEdges, vi.fn()];
   },
   Position: {
     Top: 'top',
@@ -47,25 +46,25 @@ jest.mock('reactflow', () => ({
 }));
 
 // Mock components
-jest.mock('./Legend', () => {
-  return function Legend() {
+vi.mock('./Legend', () => ({
+  default: function Legend() {
     return <div data-testid="legend">Legend</div>;
-  };
-});
+  },
+}));
 
-jest.mock('./NodeCard', () => {
-  return function NodeCard({ task, onClose }: any) {
+vi.mock('./NodeCard', () => ({
+  default: function NodeCard({ task, onClose }: any) {
     return (
       <div data-testid="node-card">
         <div>{task?.title}</div>
         <button onClick={onClose}>Close</button>
       </div>
     );
-  };
-});
+  },
+}));
 
 // Mock data
-jest.mock('../data/roadmapData', () => ({
+vi.mock('../data/roadmapData', () => ({
   quarters: ['2025 Q1', '2025 Q2'],
   tasks: [
     {
@@ -93,7 +92,7 @@ jest.mock('../data/roadmapData', () => ({
 describe('RoadmapGraph', () => {
   beforeEach(() => {
     // Reset window.open mock
-    global.open = jest.fn();
+    global.open = vi.fn();
   });
 
   it('renders without crashing', () => {

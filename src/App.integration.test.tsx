@@ -1,22 +1,21 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import App from './App';
 
 // Mock react-router-dom
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
+vi.mock('react-router-dom', async () => ({
+  ...await vi.importActual<typeof import('react-router-dom')>('react-router-dom'),
   HashRouter: ({ children }: any) => <div>{children}</div>,
   Routes: ({ children }: any) => <div>{children}</div>,
   Route: ({ element }: any) => element,
   Navigate: ({ to }: any) => <div>Navigate to {to}</div>,
-  useNavigate: () => jest.fn(),
+  useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: '/roadmap' }),
 }));
 
 // Mock components
-jest.mock('./components/TopBar', () => {
-  return function TopBar() {
+vi.mock('./components/TopBar', () => ({
+  default: function TopBar() {
     return (
       <div>
         <h6>PolicyEngine Strategy</h6>
@@ -24,20 +23,20 @@ jest.mock('./components/TopBar', () => {
         <button>Tech Stack</button>
       </div>
     );
-  };
-});
+  },
+}));
 
-jest.mock('./components/RoadmapGraph', () => {
-  return function RoadmapGraph() {
+vi.mock('./components/RoadmapGraph', () => ({
+  default: function RoadmapGraph() {
     return <div>RoadmapGraph</div>;
-  };
-});
+  },
+}));
 
-jest.mock('./components/TechStack', () => {
-  return function TechStack() {
+vi.mock('./components/TechStack', () => ({
+  default: function TechStack() {
     return <div>TechStack</div>;
-  };
-});
+  },
+}));
 
 describe('App Integration Tests', () => {
   it('should compile and render without errors', () => {

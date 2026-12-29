@@ -1,6 +1,5 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import TechStack from './TechStack';
 
 // Create mock nodes and edges for testing
@@ -14,15 +13,13 @@ const mockEdges = [
 ];
 
 // Mock ReactFlow with more complete implementation
-const mockSetNodes = jest.fn();
-const mockSetEdges = jest.fn();
-const mockOnNodesChange = jest.fn();
-const mockOnEdgesChange = jest.fn();
+const mockSetNodes = vi.fn();
+const mockSetEdges = vi.fn();
+const mockOnNodesChange = vi.fn();
+const mockOnEdgesChange = vi.fn();
 
-jest.mock('reactflow', () => {
-  const React = require('react');
+vi.mock('reactflow', () => {
   return {
-    __esModule: true,
     default: ({ 
       children, 
       nodes, 
@@ -78,13 +75,11 @@ jest.mock('reactflow', () => {
     Background: () => <div data-testid="background">Background</div>,
     ReactFlowProvider: ({ children }: any) => <div>{children}</div>,
     useNodesState: () => {
-      const React = require('react');
       const [nodes, setNodes] = React.useState(mockNodes);
       mockSetNodes.mockImplementation(setNodes);
       return [nodes, mockSetNodes, mockOnNodesChange];
     },
     useEdgesState: () => {
-      const React = require('react');
       const [edges, setEdges] = React.useState(mockEdges);
       mockSetEdges.mockImplementation(setEdges);
       return [edges, mockSetEdges, mockOnEdgesChange];
@@ -102,22 +97,24 @@ jest.mock('reactflow', () => {
 });
 
 // Mock dagre with different implementations for testing
-const mockDagreNode = jest.fn();
-jest.mock('dagre', () => ({
-  graphlib: {
-    Graph: jest.fn().mockImplementation(() => ({
-      setDefaultEdgeLabel: jest.fn(),
-      setGraph: jest.fn(),
-      setNode: jest.fn(),
-      setEdge: jest.fn(),
-      node: mockDagreNode,
-    })),
+const mockDagreNode = vi.hoisted(() => vi.fn());
+vi.mock('dagre', () => ({
+  default: {
+    graphlib: {
+      Graph: vi.fn(class {
+        setDefaultEdgeLabel = vi.fn();
+        setGraph = vi.fn();
+        setNode = vi.fn();
+        setEdge = vi.fn();
+        node = mockDagreNode;
+      }),
+    },
+    layout: vi.fn(),
   },
-  layout: jest.fn(),
 }));
 
 // Mock techStack data
-jest.mock('../data/techStack.json', () => ({
+const mockTechStack = vi.hoisted(() => ({
   nodes: {
     'policyengine-core': { category: 'core' },
     'policyengine-us': { category: 'country' },
@@ -147,11 +144,12 @@ jest.mock('../data/techStack.json', () => ({
     frontend: { backgroundColor: '#fce4ec', border: '2px solid #e91e63' },
   },
 }));
+vi.mock('../data/techStack.json', () => ({ default: mockTechStack }));
 
 describe('TechStack', () => {
   beforeEach(() => {
     // Reset mocks
-    global.open = jest.fn();
+    global.open = vi.fn();
     mockSetNodes.mockClear();
     mockSetEdges.mockClear();
     mockOnNodesChange.mockClear();
