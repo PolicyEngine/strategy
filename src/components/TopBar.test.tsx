@@ -1,13 +1,13 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import TopBar from './TopBar';
 
 // Mock react-router-dom
-const mockNavigate = jest.fn();
-jest.mock('react-router-dom', () => ({
+const mockNavigate = vi.fn();
+const mockLocation = vi.hoisted(() => vi.fn(() => ({ pathname: '/roadmap' })));
+vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
-  useLocation: () => ({ pathname: '/roadmap' }),
+  useLocation: mockLocation,
 }));
 
 describe('TopBar', () => {
@@ -75,7 +75,7 @@ describe('TopBar', () => {
 
   it('highlights Tech Stack button when on tech-stack route', () => {
     // Mock location to be on tech-stack route
-    jest.spyOn(require('react-router-dom'), 'useLocation').mockReturnValue({ pathname: '/tech-stack' });
+    mockLocation.mockReturnValue({ pathname: '/tech-stack' });
     
     render(<TopBar />);
     const techStackButton = screen.getByText('Tech Stack');

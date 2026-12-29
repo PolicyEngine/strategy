@@ -1,30 +1,25 @@
+import * as webVitals from 'web-vitals';
 import reportWebVitals from './reportWebVitals';
 
 // Mock web-vitals module
-jest.mock('web-vitals', () => ({
-  getCLS: jest.fn(),
-  getFID: jest.fn(),
-  getFCP: jest.fn(),
-  getLCP: jest.fn(),
-  getTTFB: jest.fn(),
+vi.mock('web-vitals', () => ({
+  getCLS: vi.fn(),
+  getFID: vi.fn(),
+  getFCP: vi.fn(),
+  getLCP: vi.fn(),
+  getTTFB: vi.fn(),
 }));
 
 describe('reportWebVitals', () => {
-  let webVitals: any;
-
-  beforeEach(() => {
-    jest.resetModules();
-    webVitals = require('web-vitals');
-  });
-
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
-  it('should call web vitals functions when onPerfEntry is a function', () => {
-    const mockOnPerfEntry = jest.fn();
+  it('should call web vitals functions when onPerfEntry is a function', async () => {
+    const mockOnPerfEntry = vi.fn();
     
     reportWebVitals(mockOnPerfEntry);
+    await vi.dynamicImportSettled();
 
     expect(webVitals.getCLS).toHaveBeenCalledWith(mockOnPerfEntry);
     expect(webVitals.getFID).toHaveBeenCalledWith(mockOnPerfEntry);

@@ -1,25 +1,19 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
 import reportWebVitals from './reportWebVitals';
 
-// Mock ReactDOM.createRoot
-jest.mock('react-dom/client', () => ({
-  createRoot: jest.fn(() => ({
-    render: jest.fn(),
-  })),
-}));
+const mockRoot = { render: vi.fn(), unmount: vi.fn() };
 
 // Mock App component
-jest.mock('./App', () => {
-  return function MockApp() {
+vi.mock('./App', () => ({
+  default: function MockApp() {
     return <div>App</div>;
-  };
-});
+  },
+}));
 
 // Mock reportWebVitals
-jest.mock('./reportWebVitals', () => jest.fn());
+vi.mock('./reportWebVitals', () => ({ default: vi.fn() }));
 
 // Mock console methods
 const originalError = console.error;
@@ -29,42 +23,44 @@ describe('index', () => {
   let rootElement: HTMLDivElement;
 
   beforeEach(() => {
+    vi.resetModules();
+    vi.spyOn(ReactDOM, 'createRoot').mockReturnValue(mockRoot);
+
     // Create a root element
     rootElement = document.createElement('div');
     rootElement.id = 'root';
     document.body.appendChild(rootElement);
 
     // Suppress console errors/warnings during tests
-    console.error = jest.fn();
-    console.warn = jest.fn();
+    console.error = vi.fn();
+    console.warn = vi.fn();
   });
 
   afterEach(() => {
     // Clean up
     document.body.removeChild(rootElement);
-    jest.clearAllMocks();
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
     
     // Restore console methods
     console.error = originalError;
     console.warn = originalWarn;
   });
 
-  it('should render the app without crashing', () => {
+  it('should render the app without crashing', async () => {
     // Import index.tsx (this will execute the code)
-    require('./index');
+    await import('./index');
 
     // Check that createRoot was called with the root element
     expect(ReactDOM.createRoot).toHaveBeenCalledWith(rootElement);
 
     // Check that render was called
-    const mockRoot = (ReactDOM.createRoot as jest.Mock).mock.results[0].value;
     expect(mockRoot.render).toHaveBeenCalled();
   });
 
-  it('should render App in StrictMode', () => {
-    require('./index');
+  it('should render App in StrictMode', async () => {
+    await import('./index');
 
-    const mockRoot = (ReactDOM.createRoot as jest.Mock).mock.results[0].value;
     const renderCall = mockRoot.render.mock.calls[0][0];
     
     // Check that StrictMode wraps the App
@@ -72,21 +68,19 @@ describe('index', () => {
     expect(renderCall.props.children.type.name).toBe('MockApp');
   });
 
-  it('should call reportWebVitals', () => {
-    require('./index');
+  it('should call reportWebVitals', async () => {
+    await import('./index');
 
     expect(reportWebVitals).toHaveBeenCalled();
   });
 
-  it('should find the root element by id', () => {
+  it('should find the root element by id', async () => {
     // Remove the root element temporarily
     document.body.removeChild(rootElement);
     
     // Should throw an error or handle missing root gracefully
-    expect(() => {
-      jest.resetModules();
-      require('./index');
-    }).toThrow();
+    vi.restoreAllMocks();
+    await expect(import('./index')).rejects.toThrow();
     
     // Add it back for cleanup
     document.body.appendChild(rootElement);
